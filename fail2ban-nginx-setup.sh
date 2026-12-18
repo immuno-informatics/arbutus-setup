@@ -131,7 +131,7 @@ cat >/etc/systemd/system/fail2ban.service.d/after-docker.conf <<'EOF'
 After=docker.service
 EOF
 
-# --- Restart Fail2Ban for changes to take effect -------------------------------
+# --- Restart Fail2Ban for changes to take effect ------------------------------
 
 systemctl daemon-reload
 systemctl restart fail2ban
