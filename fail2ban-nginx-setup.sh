@@ -73,6 +73,9 @@ TARGET_FILE="/etc/fail2ban/jail.d/nginx.local"
 ERROR_LOG="${NGINX_LOG_DIR}/error.log"
 ACCESS_LOG="${NGINX_LOG_DIR}/fail2ban-access.log"
 
+mkdir -p "$NGINX_LOG_DIR"
+chgrp docker "$NGINX_LOG_DIR"
+chmod 2775 "$NGINX_LOG_DIR"
 touch "$ERROR_LOG" "$ACCESS_LOG"
 chgrp docker "$ERROR_LOG" "$ACCESS_LOG"
 chmod 664 "$ERROR_LOG" "$ACCESS_LOG"
@@ -120,6 +123,15 @@ echo "Wrote '${TARGET_FILE}'"
 echo "error log = ${ERROR_LOG}"
 echo "access log = ${ACCESS_LOG}"
 
-# --- Reload Fail2Ban for changes to take effect -------------------------------
+# --- Set Fail2Ban to start after Docker ---------------------------------------
 
-systemctl reload fail2ban || systemctl restart fail2ban
+mkdir -p /etc/systemd/system/fail2ban.service.d
+cat >/etc/systemd/system/fail2ban.service.d/after-docker.conf <<'EOF'
+[Unit]
+After=docker.service
+EOF
+
+# --- Restart Fail2Ban for changes to take effect -------------------------------
+
+systemctl daemon-reload
+systemctl restart fail2ban
